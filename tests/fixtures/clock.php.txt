@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain;
+
+final class Clocky
+{
+    public function run(): void
+    {
+        $a = new \DateTimeImmutable();
+        $b = time();
+        $c = date('Y');
+        $d = new \DateTimeImmutable('2026-01-01');
+        $e = date('Y', 0);
+        $f = new \DateTime('now');
+        $g = microtime(true);
+        unset($a, $b, $c, $d, $e, $f, $g);
+    }
+}

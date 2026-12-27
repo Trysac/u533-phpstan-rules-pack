@@ -1,16 +1,15 @@
 # phpstan-rules-pack
 
-> PHPStan rules for layered PHP code: forbidden dependencies between layers, swallowed exceptions, clock access and loose comparisons Composer package `trysac/u533-phpstan-rules-pack`, namespace `Trysac\PhpstanRulesPack`, MIT
-> licensed, PHP >= 8.4, standard library only.
+> PHPStan rules for layered PHP code: forbidden dependencies between layers, swallowed exceptions, clock access and loose comparisons. Composer package `trysac/u533-phpstan-rules-pack`, namespace `Trysac\PhpstanRulesPack`, PHP 8.4 or later, requires `phpstan/phpstan` `>=2.1,<3`.
 
 ## Docs
 
-- [README](README.md): problem, install, usage example
-- [AGENTS](AGENTS.md): commands, folder map, conventions, limits
-- [Architecture](docs/ARCHITECTURE.md): shape of the library and its public API
-- [Testing](docs/TESTING.md): how to run and extend the tests
+- [README](README.md): problem, installation, configuration, rules, usage example, public API
+- [Architecture](docs/ARCHITECTURE.md): structure of the library and its rules
+- [Testing](docs/TESTING.md): test files and fixtures
+- [Security](docs/SECURITY.md): threat model
 
 ## Optional
 
-- [Stack](docs/STACK.md): tools used and discarded
-- [Changelog](CHANGELOG.md): release history
+- [Stack](docs/STACK.md): tools used
+- [Project](docs/PROJECT.md): objective and scope

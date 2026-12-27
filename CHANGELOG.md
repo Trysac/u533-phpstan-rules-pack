@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Added PHPStan rules `rulesPack.layerDependency`, `rulesPack.swallowedException`, `rulesPack.directClock`, `rulesPack.looseComparison` and `rulesPack.mutableValueObject` with a validated `Configuration`.
 - Initial project structure from the factory utility template.

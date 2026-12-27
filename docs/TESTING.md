@@ -3,35 +3,26 @@
 ## Running
 
 ```sh
-php vendor/bin/phpunit   # PHPUnit tests, property tests included
-php scripts/check.php    # every gate, as CI and the factory run it
+php vendor/bin/phpunit
 ```
+
+## Test files
+
+- `tests/ConfigurationTest.php`: defaults, layer resolution by longest prefix on segment boundaries, dependency and clock decisions, rejection of unknown or malformed options and layers, size limits, clipping of long input in messages, the base exception code and cause. It includes a property-style test that compares `layerOf()` with a naive longest-prefix search over 200 names generated with `mt_srand(42)`.
+- `tests/LayerDependencyRuleTest.php`: the dependency in `tests/fixtures/order.php.txt` at its line; six forms (parameter type, return type, `new`, static call, `extends`, attribute) through a data provider that writes temporary files; an allowed dependency; the rule turned off; the identifier.
+- `tests/SwallowedExceptionRuleTest.php`: only the empty catch in `tests/fixtures/swallowed.php.txt` is reported; an empty one-line catch; the rule turned off; the identifier.
+- `tests/DirectClockRuleTest.php`: the clock calls in `tests/fixtures/clock.php.txt`; no report outside a configured clock layer; code outside every layer; the rule turned off; the identifier.
+- `tests/LooseComparisonRuleTest.php`: the loose comparisons in `tests/fixtures/loose.php.txt`; the rule turned off; the identifier.
+- `tests/MutableValueObjectRuleTest.php`: public mutable properties of the marked class in `tests/fixtures/mutable.php.txt`, and none in an unmarked class; the rule turned off; the identifier.
+- `tests/SelfAnalysisTest.php`: runs PHPStan at level `max` as a separate process on `src` with the package's rules; a file with several violations must fail with all five messages; a rule turned off through the neon parameters.
+
+Each rule test extends PHPStan's `RuleTestCase` and checks exact messages and lines.
+
+## Fixtures
+
+`tests/fixtures/` holds `clock.php.txt`, `loose.php.txt`, `mutable.php.txt`, `order.php.txt` and `swallowed.php.txt`. Tests read them with `__DIR__ . '/fixtures/...'`.
 
 ## Policy
 
-- Line coverage of `src/` (measured by PHPUnit with pcov or Xdebug) must stay at or above 80 %;
-  the gate fails below it.
-- Tests exercise the public API. They assert every observable effect: returned values, thrown
-  exceptions (`expectException`) and their messages.
-- Property tests state invariants such as idempotence or round trips: a data provider generates
-  inputs with `Random\Randomizer` over a seeded `Mt19937` engine, so every run checks the same cases.
-- Each bug fix starts with a failing test that reproduces it.
-- Tests are deterministic: no network, no wall clock, no dependence on test order (PHPUnit runs
-  them in random order).
-
-## Tiers
-
-- Local tier (every gate run, coverage measured here): unit and property tests, plus conformance
-  on small fixtures kept in the repository.
-- CI tier: conformance that needs an external tool or a download. Mark the test class or method
-  with `#[Group('conformance')]`; the tests gate excludes the group (`--exclude-group
-  conformance`) unless `scripts/check.php` runs with `FABRICA_CI=1`, while PHPStan always
-  analyses it. The CI `conformance` job sets `FABRICA_CI=1` and runs the full suite. Tools are
-  installed by the optional `ci/conformance-setup.sh` (bash, CI only; verify every download
-  against a pinned SHA-256), and tests call `self::markTestSkipped()` with a clear message when
-  their tool is missing.
-
-## Layout
-
-Tests live in `tests/` in the namespace `Trysac\PhpstanRulesPack\Tests`, one `*Test.php` class per
-area. Fixtures and golden files go in `tests/fixtures/` (read them with `__DIR__ . '/fixtures/...'`).
+- Tests make no network calls and do not depend on the wall clock.
+- `SelfAnalysisTest` requires `vendor/bin/phpstan` to be installed.

@@ -1,0 +1,24 @@
+parametersSchema:
+    rulesPack: arrayOf(mixed())
+
+parameters:
+    rulesPack: []
+
+services:
+    rulesPackConfiguration:
+        factory: Trysac\PhpstanRulesPack\Configuration::fromArray(%rulesPack%)
+    rulesPackLayerDependency:
+        class: Trysac\PhpstanRulesPack\Rules\LayerDependencyRule
+        tags: [phpstan.rules.rule]
+    rulesPackSwallowedException:
+        class: Trysac\PhpstanRulesPack\Rules\SwallowedExceptionRule
+        tags: [phpstan.rules.rule]
+    rulesPackDirectClock:
+        class: Trysac\PhpstanRulesPack\Rules\DirectClockRule
+        tags: [phpstan.rules.rule]
+    rulesPackLooseComparison:
+        class: Trysac\PhpstanRulesPack\Rules\LooseComparisonRule
+        tags: [phpstan.rules.rule]
+    rulesPackMutableValueObject:
+        class: Trysac\PhpstanRulesPack\Rules\MutableValueObjectRule
+        tags: [phpstan.rules.rule]

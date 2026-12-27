@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Sample;
+
+#[\App\Marker\ValueObject]
+final class Money
+{
+    public int $amount = 0;
+    public readonly string $currency;
+    private int $hidden = 0;
+
+    public function __construct(public string $label = '', public readonly int $scale = 2)
+    {
+        $this->currency = 'EUR';
+    }
+
+    public function hidden(): int
+    {
+        return $this->hidden;
+    }
+}
+
+final class Plain
+{
+    public int $free = 0;
+}
