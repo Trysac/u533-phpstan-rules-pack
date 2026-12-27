@@ -1,31 +1,14 @@
 # Architecture
 
-## Purpose
+The library is a set of five PHPStan rules plus one validated, immutable `Configuration`.
 
-`trysac/u533-phpstan-rules-pack` is a small, dependency-free PHP library: PHPStan rules for layered PHP code: forbidden dependencies between layers, swallowed exceptions, clock access and loose comparisons
+- `Configuration` (`src/Configuration.php`) parses the `rulesPack` options once. It rejects unknown options, malformed values, unknown layers and values beyond the limits (100 layers, 500 entries per list, 200 characters per string) with `InvalidConfigurationException`, a `RulesPackException` subclass with the code `rulesPack.invalidConfiguration`.
+- Each rule in `src/Rules` receives the `Configuration`, returns no error when its flag is off, and builds errors with an identifier `rulesPack.*`.
+- `LayerDependencyRule` listens to every node and reads the names that node declares directly: parameter, return and property types, `new`, static access, `instanceof`, `catch`, `extends`, `implements` and attributes. The layer of the current code comes from the namespace in the PHPStan scope; the longest matching namespace prefix wins.
+- `SwallowedExceptionRule` searches the catch body for a `throw`, a `return` with a value, or a call that receives the caught variable.
+- `DirectClockRule` listens to call-like nodes and checks them only inside clock layers.
+- `LooseComparisonRule` listens to binary operations and compares the scope types of both operands.
+- `MutableValueObjectRule` listens to class nodes and checks marked classes for public non-readonly properties.
+- `src/extension.neon` declares the `rulesPack` parameter and registers the five rules as `phpstan.rules.rule` services.
 
-## Shape
-
-```text
-caller code --> namespace Trysac\PhpstanRulesPack (src/, PSR-4)
-                    |
-                    +-- final classes with static, pure functions; no I/O, no global mutable state
-                    +-- @internal helpers (optional)
-```
-
-- **Public API**: every public class, method, constant and property under `src/` that is not
-  marked `@internal`. Internal helpers may change without a major version.
-- **Errors**: invalid input throws an `\InvalidArgumentException` subclass of the library (such as
-  `BlankInputException`) documented with `@throws`. The library never echoes, exits or changes
-  global state (ini settings, error handlers, the locale).
-- **Side effects**: none. If a feature needs I/O, accept a stream resource, a string or a small
-  interface instead of opening resources, and record the choice in an ADR.
-
-## Quality contract
-
-`scripts/check.php` is the single definition of the gates; `fabrica.json` tells the factory and CI
-how to run it. See [TESTING.md](TESTING.md).
-
-## Decisions
-
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+The package's own `src` is checked at level `max` by `SelfAnalysisTest`, which writes a neon file at run time and starts PHPStan with `proc_open`.

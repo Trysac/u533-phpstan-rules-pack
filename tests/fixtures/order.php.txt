@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain;
+
+use App\Infrastructure\Db;
+
+final class Order
+{
+    public function load(): void
+    {
+        $db = new Db();
+        unset($db);
+    }
+}

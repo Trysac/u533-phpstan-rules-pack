@@ -2,26 +2,19 @@
 
 ## Threat model
 
-`trysac/u533-phpstan-rules-pack` is a pure library without I/O. The main risks are:
+`trysac/u533-phpstan-rules-pack` is a library without network access, file writes or shell calls. It reads its configuration array and inspects the PHP syntax tree that PHPStan provides. It does not execute the analysed code.
 
-- **Supply chain**: a compromised Composer package, plugin or CI action. Mitigation: standard
-  library only, every package pinned by the committed `composer.lock`, Composer plugins disabled
-  (`allow-plugins: false`), `composer audit` (Packagist security advisories) and OSV-Scanner over
-  `composer.lock` in the gates, Dependabot weekly updates, actions pinned by commit SHA, minimal
-  workflow permissions.
-- **Leaked secrets**: tokens committed by mistake. Mitigation: `gitleaks` runs in the local gates
-  and in CI; `.env` and `auth.json` files are never committed.
-- **Insecure code**: code evaluation, command injection, object injection through
-  `unserialize()`, disabled TLS verification. Mitigation: PHPStan at level max with the strict
-  rules, `declare(strict_types=1)` everywhere, and the factory's Semgrep rules
-  (`.semgrep/factory-rules.yml`, `nosemgrep` ignored); fix the code instead of silencing it.
-- **Untrusted input**: callers may pass hostile strings. Mitigation: validate input and throw
-  explicit, documented exceptions; never `unserialize()` untrusted data; never build a shell
-  command line from data.
+Defended:
 
-## Publishing
+- Malformed configuration: every option is type-checked; unknown options and unknown layers are rejected with `InvalidConfigurationException`.
+- Oversized configuration: at most 100 layers, 500 entries per list and 200 characters per string.
+- Long hostile input in messages: names longer than 60 characters are cut before they are placed in an exception message.
+- Namespace matching: prefixes match whole namespace segments, so `App\DomainX` is not treated as inside `App\Domain`.
 
-Releases are git tags; publishing on Packagist needs an account linked to this repository, whose
-credentials are never stored in the repository.
+Not defended:
 
-To report a vulnerability, see [SECURITY.md](../SECURITY.md).
+- Trusted configuration: the `rulesPack` parameters are PHP values from `phpstan.neon`; the library does not authenticate their source.
+- Evasion inside analysed code: dependencies reached through aliases, variables, dynamic class names or indirect calls are not reported; `layerDependency` reads only the names written directly in a node.
+- Layer identity by namespace only: code whose namespace does not match a configured prefix belongs to no layer and is not checked.
+- Supply chain: the package depends on `phpstan/phpstan` `>=2.1,<3`; its integrity is the responsibility of Composer and the repository owner.
+- Test process: `SelfAnalysisTest` starts a child PHP process through `proc_open` on temporary files; it is a test-only path.

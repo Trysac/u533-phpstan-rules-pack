@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Sample;
+
+final class Swallow
+{
+    public function swallowed(): void
+    {
+        try {
+            $this->work();
+        } catch (\Throwable $e) {
+        }
+    }
+
+    public function rethrows(): void
+    {
+        try {
+            $this->work();
+        } catch (\Throwable $e) {
+            throw new \RuntimeException('failed', 0, $e);
+        }
+    }
+
+    public function returnsValue(): int
+    {
+        try {
+            $this->work();
+        } catch (\Throwable $e) {
+            return 1;
+        }
+
+        return 0;
+    }
+
+    public function passesTheException(): void
+    {
+        try {
+            $this->work();
+        } catch (\Throwable $e) {
+            $this->report($e);
+        }
+    }
+
+    private function work(): void
+    {
+    }
+
+    private function report(\Throwable $e): void
+    {
+    }
+}
